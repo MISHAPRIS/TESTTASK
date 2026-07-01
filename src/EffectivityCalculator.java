@@ -4,26 +4,19 @@ import java.util.*;
 public class EffectivityCalculator {
 
     //объяденяет массив но только по имени (разные имена не объединяет)
+
+
     public static Map<String, String> unionAll(Effectivity[] effectivities) {
-        Map<String, List<Effectivity>> grouped = new HashMap<>();
-
-        for (Effectivity eff : effectivities) {
-            String key = eff.getProductName().toUpperCase();
-            grouped.computeIfAbsent(key, k -> new ArrayList<>()).add(eff);
-        }
-
+        Map<String, List<Effectivity>> grouped = groupByProduct(effectivities);
         Map<String, String> result = new HashMap<>();
+
         for (Map.Entry<String, List<Effectivity>> entry : grouped.entrySet()) {
-            Effectivity merged = entry.getValue().get(0);
-            for (int i = 1; i < entry.getValue().size(); i++) {
-                merged = createEffectivityFromString(merged.getRangeString() + "," +
-                                entry.getValue().get(i).getRangeString(),
-                        entry.getKey());
-            }
+            Effectivity merged = mergeGroup(entry.getValue());
             result.put(entry.getKey(), merged.getRangeString());
         }
         return result;
     }
+
 
     //вычитает массив но только по имени (разные имена не объединяет)
     public static Map<String, String> subtractAll(Effectivity[] base, Effectivity[] toSubtract) {
@@ -66,27 +59,19 @@ public class EffectivityCalculator {
     }
 
     //входит полностью
+
     public static boolean isFullyContainedIn(Effectivity[] base, Effectivity[] container) {
-        Map<String, List<Effectivity>> baseGrouped = groupByProduct(base);
-        Map<String, List<Effectivity>> containerGrouped = groupByProduct(container);
+        Map<String, Effectivity> mergedBase = mergeAll(base);
+        Map<String, Effectivity> mergedContainer = mergeAll(container);
 
-        for (Map.Entry<String, List<Effectivity>> entry : baseGrouped.entrySet()) {
+        for (Map.Entry<String, Effectivity> entry : mergedBase.entrySet()) {
             String productName = entry.getKey();
-            Effectivity mergedBase = mergeGroup(entry.getValue());
-
-            List<Effectivity> containerList = containerGrouped.get(productName);
-
-            if (containerList == null || containerList.isEmpty()) {
-                return false;
-            }
-
-            Effectivity mergedContainer = mergeGroup(containerList);
-
-            if (!mergedBase.isFullyContainedIn(mergedContainer)) {
+            Effectivity baseEff = entry.getValue();
+            Effectivity containerEff = mergedContainer.get(productName);
+            if (containerEff == null || !baseEff.isFullyContainedIn(containerEff)) {
                 return false;
             }
         }
-
         return true;
     }
 
@@ -186,12 +171,26 @@ public static boolean isPartiallyOverlapping(Effectivity[] base, Effectivity[] o
 //    mergeGroup(group)
 //    Возвращает: Effectivity("1-7", "MC-21")
     private static Effectivity mergeGroup(List<Effectivity> group) {
-        Effectivity merged = group.get(0);
+
+        Effectivity current = group.get(0);
         for (int i = 1; i < group.size(); i++) {
-            String combinedRange = merged.getRangeString() + "," + group.get(i).getRangeString();
-            merged = createEffectivityFromString(combinedRange, group.get(0).getProductName());
+            Effectivity next = group.get(i);
+            String mergedRangeString = current.union(next);
+            current = new Effectivity(mergedRangeString, current.getProductName());
         }
-        return merged;
+
+        return current;
+    }
+
+    public static Map<String, Effectivity> mergeAll(Effectivity[] effectivities) {
+        Map<String, List<Effectivity>> grouped = groupByProduct(effectivities);
+        Map<String, Effectivity> result = new HashMap<>();
+
+        for (Map.Entry<String, List<Effectivity>> entry : grouped.entrySet()) {
+            result.put(entry.getKey(), mergeGroup(entry.getValue()));
+        }
+
+        return result;
     }
 
     // Создаёт Effectivity из строки диапазона(Нейронка сделала нужно объяснение)
