@@ -5,6 +5,7 @@ import java.util.*;
 
 public class EffectivityCalculator {
 
+    private EffectivityCalculator() {}
     public static Map<String, String> unionAll(Effectivity[] effectivities) {
         Map<String, List<Effectivity>> grouped = groupByProduct(effectivities);
         Map<String, String> result = new HashMap<>();
@@ -70,73 +71,44 @@ public class EffectivityCalculator {
         return true;
     }
 
-    public static void printIsFullyContainedIn(String title, Effectivity[] base, Effectivity[] container) {
-        System.out.println("\n" + title);
+    public static boolean isPartiallyOverlapping(Effectivity[] base, Effectivity[] other) {
+        Map<String, List<Effectivity>> baseGrouped = groupByProduct(base);
+        Map<String, List<Effectivity>> otherGrouped = groupByProduct(other);
 
-        if (base.length == 0) System.out.println("  (пустой массив)");
-        if (container.length == 0) System.out.println("  (пустой массив)");
+        Set<String> allProducts = new HashSet<>();
+        allProducts.addAll(baseGrouped.keySet());
+        allProducts.addAll(otherGrouped.keySet());
 
-        boolean actualResult = EffectivityCalculator.isFullyContainedIn(base, container);
-        if (actualResult) {
-            System.out.println("true");
-        } else {
-            System.out.println("false");
+        boolean hasIntersection = false;
+        boolean baseFullyInOther = true;
+        boolean otherFullyInBase = true;
+
+        for (String product : allProducts) {
+            List<Effectivity> baseList = baseGrouped.get(product);
+            List<Effectivity> otherList = otherGrouped.get(product);
+            if (baseList == null || otherList == null) {
+                baseFullyInOther = false;
+                otherFullyInBase = false;
+                continue;
+            }
+            Effectivity mergedBase = mergeGroup(baseList);
+            Effectivity mergedOther = mergeGroup(otherList);
+            String intersection = mergedBase.intersect(mergedOther);
+
+            if (!intersection.isEmpty()) {
+                hasIntersection = true;
+            }
+
+            if (!mergedBase.isFullyContainedIn(mergedOther)) {
+                baseFullyInOther = false;
+            }
+            if (!mergedOther.isFullyContainedIn(mergedBase)) {
+                otherFullyInBase = false;
+            }
         }
+        return hasIntersection && !baseFullyInOther && !otherFullyInBase;
     }
 
-public static boolean isPartiallyOverlapping(Effectivity[] base, Effectivity[] other) {
-    Map<String, List<Effectivity>> baseGrouped = groupByProduct(base);
-    Map<String, List<Effectivity>> otherGrouped = groupByProduct(other);
-
-    Set<String> allProducts = new HashSet<>();
-    allProducts.addAll(baseGrouped.keySet());
-    allProducts.addAll(otherGrouped.keySet());
-
-    boolean hasIntersection = false;
-    boolean baseFullyInOther = true;
-    boolean otherFullyInBase = true;
-
-    for (String product : allProducts) {
-        List<Effectivity> baseList = baseGrouped.get(product);
-        List<Effectivity> otherList = otherGrouped.get(product);
-
-        if (baseList == null || otherList == null) {
-            baseFullyInOther = false;
-            otherFullyInBase = false;
-            continue;
-        }
-        Effectivity mergedBase = mergeGroup(baseList);
-        Effectivity mergedOther = mergeGroup(otherList);
-        String intersection = mergedBase.intersect(mergedOther);
-
-        if (!intersection.isEmpty()) {
-            hasIntersection = true;
-        }
-
-        if (!mergedBase.isFullyContainedIn(mergedOther)) {
-            baseFullyInOther = false;
-        }
-        if (!mergedOther.isFullyContainedIn(mergedBase)) {
-            otherFullyInBase = false;
-        }
-    }
-    return hasIntersection && !baseFullyInOther && !otherFullyInBase;
-}
-
-    public static void printIsPartiallyOverlapping(String title, Effectivity[] base, Effectivity[] other) {
-        System.out.println("\n" + title );
-
-        if (base.length == 0) System.out.println("  (пустой массив)");
-        if (other.length == 0) System.out.println("  (пустой массив)");
-
-        boolean actualResult = EffectivityCalculator.isPartiallyOverlapping(base, other);
-
-        if (actualResult) {
-            System.out.println("true");
-        } else {
-            System.out.println("false");
-        }
-    }
 
     private static Map<String, List<Effectivity>> groupByProduct(Effectivity[] effectivities) {
         Map<String, List<Effectivity>> grouped = new HashMap<>();
@@ -162,7 +134,6 @@ public static boolean isPartiallyOverlapping(Effectivity[] base, Effectivity[] o
     public static Map<String, Effectivity> mergeAll(Effectivity[] effectivities) {
         Map<String, List<Effectivity>> grouped = groupByProduct(effectivities);
         Map<String, Effectivity> result = new HashMap<>();
-
         for (Map.Entry<String, List<Effectivity>> entry : grouped.entrySet()) {
             result.put(entry.getKey(), mergeGroup(entry.getValue()));
         }
