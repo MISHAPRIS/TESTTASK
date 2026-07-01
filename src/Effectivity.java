@@ -13,7 +13,6 @@ public class Effectivity{
         }
     }
 
-    //паршу
     private List<int[]> parseRange(String str) {
         List<int[]> result = new ArrayList<>();
         if (str.isEmpty()) return result;
@@ -40,7 +39,6 @@ public class Effectivity{
         return result;
     }
 
-    //нормализую
     private List<int[]> normalize(List<int[]> intervalsList) {
         if (intervalsList == null || intervalsList.isEmpty()) {
             return new ArrayList<>();
@@ -77,7 +75,6 @@ public class Effectivity{
         return merged;
     }
 
-    // интервалы в строку(крч для вывода по факту, чтоб ток диапозон выводить без имени издел)
     private String intervalsToString(List<int[]> intervalsList) {
         if (intervalsList.isEmpty()) return "";
         StringBuilder sb = new StringBuilder();
@@ -94,11 +91,11 @@ public class Effectivity{
         }
         return sb.toString();
     }
-    //геттеры
+
     public String getProductName() {
         return productName;
     }
-    //алидность (проверяю коректность)
+
     public boolean isValid() {
         for (int[] interval : intervals) {
             if (interval[0] < 1) return false;
@@ -106,14 +103,12 @@ public class Effectivity{
         }
         return true;
     }
-    // переопределил тостринг выводит: (диапозон)имяизделия
+
     @Override
     public String toString() {
         if (intervals.isEmpty()) return "(" + productName+ ")";
         return intervalsToString(this.intervals) + "(" + productName + ")";
     }
-
-    // объединение(разные имена нельзя)
     public String union(Effectivity other) {
         if (!this.productName.equalsIgnoreCase(other.productName)) {
             throw new IllegalArgumentException(" Ошибка: Нельзя объединить применяемости разных изделий: " +
@@ -125,7 +120,7 @@ public class Effectivity{
         return intervalsToString(merged);
     }
 
-    // вычмиаеме
+
     public String subtract(Effectivity other) {
         if (!this.productName.equalsIgnoreCase(other.productName)) {
             throw new IllegalArgumentException(" Ошибка: Нельзя вычитать применяемости разных изделий: " +
@@ -160,7 +155,7 @@ public class Effectivity{
         return intervalsToString(merged);
     }
 
-    // пересечение
+
     public String intersect(Effectivity other) {
         if (!this.productName.equalsIgnoreCase(other.productName)) {
             throw  new IllegalArgumentException(" Ошибка: Нельзя найти пересечение применяемости разных изделий: " +
@@ -182,7 +177,7 @@ public class Effectivity{
         return intervalsToString(merged);
     }
 
-    //полностью входит или нет
+
     public boolean isFullyContainedIn(Effectivity other) {
         if (!this.productName.equalsIgnoreCase(other.productName)) {
             throw new IllegalArgumentException(" Ошибка: Нельзя найти полное вхождение применяемости разных изделий: " +
@@ -201,12 +196,12 @@ public class Effectivity{
         return true;
     }
 
-    // получение диапозона в строку для массива(также как с одиночными чтоб убрать название при выводе)
+
     public String getRangeString() {
         return intervalsToString(this.intervals);
     }
 
-    //частичное пересечение
+
     public boolean isPartiallyOverlapping(Effectivity other) {
         if (!this.productName.equalsIgnoreCase(other.productName)){
             throw new IllegalArgumentException(" Ошибка: Нельзя найти пересечение применяемости разных изделий: " +
@@ -216,18 +211,5 @@ public class Effectivity{
         if (intersection.isEmpty()) return false;
         return !this.isFullyContainedIn(other) && !other.isFullyContainedIn(this);
     }
-
-
-    //сравнивает два интервала на равество
-    private boolean intervalsEqual(List<int[]> a, List<int[]> b) {
-        if (a.size() != b.size()) return false;
-        for (int i = 0; i < a.size(); i++) {
-            if (a.get(i)[0] != b.get(i)[0] || a.get(i)[1] != b.get(i)[1]) {
-                return false;
-            }
-        }
-        return true;
-    }
-
 
 }
