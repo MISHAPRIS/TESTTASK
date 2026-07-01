@@ -1,6 +1,8 @@
 import org.junit.jupiter.api.Test;
+import test_task.Effectivity;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 
 class EffectivityTest {
 

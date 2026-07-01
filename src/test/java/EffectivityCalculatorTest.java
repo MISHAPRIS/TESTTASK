@@ -1,4 +1,6 @@
 import org.junit.jupiter.api.Test;
+import test_task.Effectivity;
+import test_task.EffectivityCalculator;
 
 import java.util.Map;
 
